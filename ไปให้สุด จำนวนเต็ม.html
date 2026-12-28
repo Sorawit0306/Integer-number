@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ไปให้สุด จำนวนเต็ม</title>
+<meta name="claude:search" content="เกมฝึกบวกลบจำนวนเต็มภาษาไทย 60 ข้อ แตะเลือกคำตอบเพื่อปีนจากก้นทะเลที่ −30 ขึ้นยอดเขาที่ +30 มีเส้นจำนวนช่วยคิด. Integer addition and subtraction climbing game.">
+<link id="font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Sarabun:wght@400;600;700;800&display=swap" media="print" onload="this.media='all';this.dataset.ok=1" onerror="this.dataset.ok=1">
+<style>
+/* ฉากปีนเขาหนึ่งฝั่ง สมุดโจทย์อีกฝั่ง ความสูงในฉากคือเส้นจำนวน */
+:root{--bg:#f1fbff;--dot:#d9f1fb;--ink:#2c3a68;--soft:#66749c;--line:#cfe3f0;--key:#fff;--go:#ffc94d;--god:#e09a1c;--goink:#4a2f00;--ok:#1d8757;--bad:#c8415a;--hop1:#2479b8;--hop2:#d0456a;
+--sky:#bdeaff;--sky2:#e3f7ff;--sun:#ffe27a;--cloud:#fff;--rock:#9bd8a2;--rock2:#7fc78d;--snow:#fff;--snow2:#e6eefb;--sea:#6ad3e6;--sea2:#45b4d8;--sea3:#3294c4;--deep:#8e9bd6;--deep2:#7a88c9;--sand:#ffe3a6;color-scheme:light}
+:root[data-theme="dark"]{--bg:#1b2145;--dot:#252d59;--ink:#eef1ff;--soft:#aab4de;--line:#3a4478;--key:#2a3263;--ok:#7be3ad;--bad:#ff9db0;--hop1:#8accff;--hop2:#ff9db0;
+--sky:#2a2f66;--sky2:#3a4183;--sun:#fff1b0;--cloud:#525a9c;--rock:#5b8f7c;--rock2:#4b7c6c;--snow:#e4e9ff;--snow2:#b9c2e8;--sea:#3a78a8;--sea2:#2d5f92;--sea3:#234a7a;--deep:#545fa0;--deep2:#47518d;--sand:#b59d72;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:var(--H,100svh);display:grid;grid-template-rows:24vh 1fr;grid-template-rows:calc(var(--H,100svh)*.24) 1fr;background:radial-gradient(var(--dot) 3px,transparent 3.5px) 0 0/26px 26px var(--bg);color:var(--ink);font:18px/1.55 Sarabun,"Noto Sans Thai Looped","Noto Serif Thai",sans-serif}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="loading">
+<style>
+#scene{position:relative;overflow:hidden;background:var(--sky);min-width:0}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:Sarabun,sans-serif}
+#alt{position:absolute;right:10px;top:8px;background:var(--bg);padding:2px 14px;border-radius:20px}
+@keyframes drift{to{transform:translateX(46px)}}@keyframes swim{to{transform:translateX(-90px)}}@keyframes wave{to{transform:translateX(-60px)}}@keyframes bub{0%{transform:translateY(0);opacity:.8}to{transform:translateY(-46px);opacity:0}}
+.cl{animation:drift 14s ease-in-out infinite alternate}.jel{animation:jel 3.4s ease-in-out infinite alternate}@keyframes jel{to{transform:translateY(-24px)}}
+.fi{animation:swim 9s ease-in-out infinite alternate}.wa{animation:wave 5s linear infinite}.bu{animation:bub 2.4s ease-out infinite}
+#skel{display:none;position:fixed;inset:0;z-index:9;background:var(--bg);grid-template-columns:1fr;gap:14px;padding:16px;align-content:start}
+.loading #skel{display:grid}
+#skel i{display:block;height:46px;border-radius:18px;background:linear-gradient(100deg,#7a8f9a44 30%,#7a8f9a1c 50%,#7a8f9a44 70%) 0 0/300% 100%;animation:shine 1.2s linear infinite}
+#skel i:first-child{height:24vh}#skel i:nth-child(2){width:55%}@keyframes shine{to{background-position:-300% 0}}
+</style>
+<div id="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<section id="scene" aria-label="ภาพนักปีน"><svg id="world" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div id="alt"></div></section>
+<style>
+#panel{display:flex;flex-direction:column;min-width:0;padding:8px 16px 12px;width:100%;max-width:760px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;padding-bottom:4px}
+h1,.big,.pick div,#alt,.go{font-family:Mali,Sarabun,sans-serif;font-weight:700}
+h1{margin:0 auto 0 0;font-size:28px;line-height:1.3}
+.sw{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:4px 0;font-size:16px;cursor:pointer;min-height:38px;white-space:nowrap}
+.sw::before{content:"";width:36px;height:20px;border-radius:10px;border:2px solid var(--soft);background:radial-gradient(circle,var(--soft) 5.5px,transparent 6.5px) left 0 center/16px 16px no-repeat;transition:background-position .2s,background-color .2s}
+.sw[aria-checked="true"]::before{background-color:var(--go);border-color:var(--god);background-position:right 0 center}
+:focus-visible{outline:3px solid var(--hop1);outline-offset:2px}
+#view{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+#view>*{animation:come .28s ease-out both}@keyframes come{from{transform:translateX(18px)}}
+.say{margin:10px 0 2px;font-size:21px}.say b{font-weight:800}
+.pips{display:flex;gap:4px}.pips i{width:9px;height:16px;border:1.5px solid var(--soft);border-radius:2px;transform:skewX(-12deg);transition:background-color .25s,transform .25s}
+.pips i.a{background:var(--ok);border-color:var(--ok)}.pips i.b{background:var(--go);border-color:var(--go)}.pips i.c{background:var(--bad);border-color:var(--bad)}.pips i.now{border-color:var(--ink);transform:skewX(-12deg) scaleY(1.4)}
+.go{align-self:flex-start;background:var(--go);color:var(--goink);border:0;border-radius:26px;font-size:20px;padding:9px 30px;cursor:pointer;box-shadow:0 4px 0 var(--god);position:relative;overflow:hidden;transition:transform .1s,box-shadow .1s,filter .15s}
+.go:active{transform:translateY(4px);box-shadow:0 0 0 var(--god)}.go:disabled{filter:grayscale(1);opacity:.45;cursor:default}
+.ghost{background:var(--key);border:2px solid var(--line);border-radius:20px;padding:2px 16px;cursor:pointer;font-weight:600;position:relative;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:12px}
+/* หน้าโจทย์ */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}.top span{font-weight:600;white-space:nowrap}
+#eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px .28em;font-size:clamp(28px,5.4vmin + 8px,50px);font-weight:700;line-height:1.3;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+#eq>span{white-space:nowrap}
+#box{min-width:2.6em;text-align:center;border-radius:16px;background:var(--key);box-shadow:inset 0 0 0 3px var(--line);padding:0 .3em;transition:color .15s,border-color .15s}
+#box.good{color:var(--ok);box-shadow:inset 0 0 0 3px var(--ok);animation:pop .35s}#box.wait{color:var(--soft)}
+@keyframes pop{50%{transform:scale(1.18)}}@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#nl{height:104px;width:100%;display:block;font-family:Sarabun,sans-serif}
+.tip{animation:tip .15s both}@keyframes tip{from{opacity:0}}
+.hop{stroke-dasharray:1;animation:hop .7s ease-out both}@keyframes hop{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#msg{flex:1;min-width:0;margin:0;min-height:52px;display:flex;align-items:center;background:var(--key);border-radius:18px;padding:6px 16px;font-weight:600;line-height:1.35;position:relative;box-shadow:0 3px 0 var(--line)}
+#msg::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right-color:var(--key);border-right-width:11px}
+.talk{display:flex;align-items:center;gap:14px;height:78px;margin-top:12px}.bud{width:74px;height:78px;flex:none;overflow:visible}.hi{height:auto;margin:0 0 4px}.hi .bud{width:104px;height:110px}.hi #msg{font-size:20px;padding:12px 18px}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 3.6s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bop{transform-box:fill-box;transform-origin:50% 100%;animation:bop 1.8s ease-in-out infinite}.happy .bop{animation-duration:.45s}@keyframes bop{50%{transform:scale(1.03,.96)}}
+.star{position:fixed;z-index:6;width:22px;height:22px;margin:-11px;pointer-events:none;animation:star .85s cubic-bezier(.15,.7,.4,1) forwards}@keyframes star{from{transform:scale(.3)}60%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(1);opacity:0}}
+#msg.good{color:var(--ok);font-weight:800}#msg.bad{color:var(--bad)}
+#ch{display:grid;grid-template-columns:1fr 1fr;gap:15px 12px}
+#ch button,.pick{--c:#ffc2cb;--d:#e88b9a;background:var(--c);color:#2c3a68;border:0;border-radius:22px;box-shadow:0 6px 0 var(--d);cursor:pointer;font-weight:800;position:relative;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s,filter .15s}
+#ch button:nth-child(2){--c:#ffe08a;--d:#e6b740}#ch button:nth-child(3){--c:#b5ecc6;--d:#76c790}#ch button:nth-child(4),.pick+.pick{--c:#b8def9;--d:#7bb4de}
+#ch button{font-size:32px;min-height:66px;font-variant-numeric:tabular-nums}
+#ch button:active,.pick:active{transform:translateY(6px);box-shadow:0 0 0 var(--d)}
+#ch button.no{background:var(--line);color:var(--soft);box-shadow:none;transform:translateY(4px);text-decoration:line-through;animation:shake .4s;cursor:default;opacity:.7}
+#ch button.yes{background:#1d8757;color:#fff;box-shadow:0 6px 0 #126240;animation:pop .35s}
+#nx{height:58px;display:flex;justify-content:center;align-items:center}
+.pick{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 20px;width:100%;text-align:left;padding:14px 22px;margin-top:16px;font-size:30px}
+.pick span{font-size:46px;line-height:1;width:1em;text-align:center}.pick small{display:block;font-size:17px;font-weight:600;color:#4b588a;font-family:Sarabun,sans-serif}
+@media(hover:hover){.pick:hover,#ch button:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--d);filter:brightness(1.04)}.go:not(:disabled):hover{background:var(--go);filter:brightness(1.1)}.ghost:hover{color:var(--hop1)}.sw:hover::before{outline:3px solid var(--line)}}
+.rip{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:currentColor;pointer-events:none;animation:rip .5s ease-out forwards}@keyframes rip{from{transform:scale(0);opacity:.3}to{transform:scale(12);opacity:0}}
+.big{font-size:32px;font-weight:800;line-height:1.3;margin:10px 0 4px}
+/* จอแนวนอน: ฉากซ้าย โจทย์ขวา */
+.side body{grid-template:minmax(0,1fr)/minmax(0,42fr) minmax(0,58fr)}
+.side #scene{position:sticky;top:0;height:100vh;height:var(--H,100svh)}
+.side #panel{padding:12px 28px 16px}.side #skel{padding-left:46%}.side #skel i:first-child{height:46px}
+.narrow .top{gap:8px}.narrow .top .pips{gap:3px}.narrow .top .pips i{width:7px}
+.narrow h1{font-size:22px}.narrow .sw{font-size:15px;min-height:32px}.narrow header{gap:0 14px;padding-bottom:2px}
+.narrow #nl{height:84px}.narrow #ch button{min-height:62px;font-size:28px}.narrow #nx{height:56px}.narrow .say{font-size:19px}.narrow #msg{font-size:15.5px;padding:5px 12px}.narrow .talk{gap:12px;height:68px;margin-top:10px}.narrow .bud{width:60px;height:64px}.narrow .hi{height:auto}.narrow .hi .bud{width:90px;height:96px}.narrow .hi #msg{font-size:18px}.narrow #panel{padding:4px 12px 10px}
+.short header{gap:0 9px;flex-wrap:nowrap}.short .sw{gap:5px}
+.short h1{font-size:17px;white-space:nowrap}.short .sw{font-size:13px;min-height:28px;padding:0}.short #panel{padding:4px 14px 6px}.short #nl{height:66px}.short #eq{font-size:26px;margin:0}
+
+.short #ch{gap:8px}.short #ch button{min-height:44px;font-size:22px}.short #nx{height:44px}.short .go{font-size:16px;padding:5px 22px}.short .pick{padding:6px 16px;margin-top:10px;font-size:22px}.short .pick span{font-size:32px}.short .say{font-size:17px;margin:4px 0}.short .talk{height:46px;margin-top:8px}.short .bud{width:42px;height:46px}.short .hi{height:auto}.short .hi .bud{width:64px;height:68px}.short .hi #msg{font-size:16px;padding:6px 14px}.short #msg{min-height:38px;padding:3px 12px;font-size:15px;line-height:1.3}.short .top{margin-top:2px;font-size:15px}
+</style>
+<main id="panel">
+<header><h1>ไปให้สุด</h1>
+<button class="sw" role="switch" id="t-snd">เสียง</button><button class="sw" role="switch" id="t-dark">กลางคืน</button></header>
+<div id="view"></div>
+</main>
+<script>
+/* ---------- โจทย์ (ตามใบงาน) : ใช้ - สำหรับจำนวนลบ และ − สำหรับการลบ ---------- */
+const STAGES=[
+{op:'บวก',name:'เครื่องหมายเหมือนกัน',from:11,q:['(-5) + (-8)','(-12) + (-7)','(-15) + (-9)','(-23) + (-16)','(-34) + (-18)','(-27) + (-35)','(-46) + (-29)','(-58) + (-24)','(-67) + (-38)','(-125) + (-46)']},
+{op:'บวก',name:'เครื่องหมายต่างกัน',from:21,q:['15 + (-8)','20 + (-13)','(-18) + 9','(-25) + 12','35 + (-17)','(-42) + 19','56 + (-28)','(-63) + 35','78 + (-45)','(-95) + 47']},
+{op:'บวก',name:'แบบผสม',from:31,q:['(-12) + 8 + 5','15 + (-7) + (-6)','(-20) + 15 + 9','25 + (-18) + 12','(-30) + (-15) + 20','42 + (-25) + (-10)','(-45) + 28 + 17','60 + (-35) + (-18)','(-72) + 40 + 25','85 + (-45) + (-30)']},
+{op:'ลบ',name:'เครื่องหมายเหมือนกัน',from:11,q:['(-15) − (-8)','(-20) − (-12)','(-25) − (-9)','(-38) − (-16)','(-45) − (-18)','(-56) − (-27)','(-68) − (-35)','(-75) − (-42)','(-89) − (-54)','(-125) − (-67)']},
+{op:'ลบ',name:'เครื่องหมายต่างกัน',from:21,q:['15 − (-8)','20 − (-13)','18 − (-25)','35 − (-17)','(-12) − 9','(-24) − 15','(-36) − 28','(-45) − 19','52 − (-34)','(-67) − 25']},
+{op:'ลบ',name:'แบบผสม',from:31,q:['15 − 8 − 5','(-12) − 7 + 9','25 − (-10) − 15','(-20) − (-8) − 12','35 − 18 − (-7)','(-45) − 15 + 20','60 − (-25) − 30','(-50) − (-20) − 15','75 − 40 − (-15)','(-85) − 25 + 40']}];
+const $=i=>document.getElementById(i),sg=n=>n<0?'−'+-n:''+n,pr=n=>n<0?`(${sg(n)})`:sg(n);
+const show=t=>t.replaceAll('-','−');
+// แยกโจทย์เป็นพจน์ [{op,n,d}] โดย d คือระยะเดินจริงบนเส้นจำนวน
+function parse(t){const k=t.split(' '),o=[{op:'',n:+k[0].replace(/[()]/g,'')}];o[0].d=o[0].n;
+ for(let i=1;i<k.length;i+=2){const n=+k[i+1].replace(/[()]/g,'');o.push({op:k[i],n,d:k[i]==='−'?-n:n})}return o}
+const total=o=>o.reduce((s,x)=>s+x.d,0);
+
+/* ---------- สถานะ ---------- */
+let S={r:{},snd:false,dark:false};
+try{const v=JSON.parse(localStorage.getItem('int-climb'));if(v&&v.r)S={...S,...v};for(const k in S.r)if(!S.r[k])delete S.r[k]}catch(e){}
+const save=()=>{try{localStorage.setItem('int-climb',JSON.stringify(S))}catch(e){}};
+const id=(s,i)=>s*10+i,solved=()=>Object.values(S.r).filter(v=>v===1||v===2).length;
+let n3=0,G=null,tries=0,done=false,timer=0;
+
+/* ---------- เสียง ---------- */
+let AC;function beep(...f){if(!S.snd)return;try{AC??=new (window.AudioContext||webkitAudioContext)();AC.resume();f.forEach((h,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.09;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+
+/* ---------- ฉาก ---------- */
+const Y=L=>760-L*23,CX=325,half=L=>L>=0?235*Math.pow(1-L/30,.85)+16:235-L*1.4;
+const tri=u=>1-4*Math.abs(u-Math.floor(u)-.5);
+const pos=L=>[CX+half(L)*.68*tri((L+30)/20),Y(L)];
+const poly=(a,f)=>`<polygon points="${a.map(p=>p.map(n=>n.toFixed(1)).join()).join(' ')}" fill="var(--${f})"/>`;
+const jag=(i,k)=>Math.sin(i*.62+k)*8+Math.sin(i*1.3+k*2)*3;
+function edge(a,b,side){const o=[];for(let L=a;L<=b;L+=.5)o.push([CX+side*(half(L)+(L>=30?0:jag(L,side))),Y(L)]);return o}
+function mid(a,b){const o=[];for(let L=a;L<=b;L+=.5)o.push([CX+(L>=30?0:jag(L,4)*2.2+(30-L)*.9),Y(L)]);return o}
+const face=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><circle cx="-8" r="2.200" fill="#2c3a68"/><circle cx="8" r="2.200" fill="#2c3a68"/><path d="M-4 4q4 4 8 0" stroke="#2c3a68" stroke-width="1.800" fill="none" stroke-linecap="round"/><circle cx="-13" cy="5" r="3" fill="#ff8c9c" opacity=".45"/><circle cx="13" cy="5" r="3" fill="#ff8c9c" opacity=".45"/></g>`;
+const star=r=>'M'+Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;return(q*Math.cos(a)).toFixed(1)+' '+(q*Math.sin(a)).toFixed(1)}).join('L')+'z';
+// ลูกนาก: mood = '' ปกติ, 'happy' ดีใจ, 'sad' เสียดาย (เท้าอยู่ที่ 0,0)
+function otter(mood){const D='#2c3a68',br='#b57f59',dk='#96643f',cr='#fbe6cf',ln=`stroke="${D}" stroke-width="2" fill="none" stroke-linecap="round"`;
+ const arm=mood==='happy'?'M-12-22Q-22-26-23-36M12-22Q22-26 23-36':mood==='sad'?'M-12-21Q-17-15-15-9M12-21Q17-15 15-9':'M-12-21Q-19-17-17-11M12-22Q21-24 22-32';
+ const eyes=mood==='happy'?`<path d="M-13-43q4-5 8 0M5-43q4-5 8 0" ${ln}/>`:`<g class="eye" fill="${D}"><circle cx="-9" cy="-44" r="3.400"/><circle cx="9" cy="-44" r="3.400"/><circle cx="-8" cy="-45.300" r="1.200" fill="#fff"/><circle cx="10" cy="-45.300" r="1.200" fill="#fff"/></g>`+(mood==='sad'?`<path d="M-14-50l6-2.500M14-50l-6-2.500" ${ln}/><path d="M20-52q5 7 0 9q-5-2 0-9z" fill="#8fdcf7"/>`:'');
+ const mouth=mood==='happy'?`<path d="M-5-35.500h10q-1 7-5 7t-5-7z" fill="#d9485f"/>`:mood==='sad'?`<path d="M-3.500-31.500q3.500-3.500 7 0" ${ln}/>`:`<path d="M-5-35q2.500 3.500 5 0q2.500 3.500 5 0" ${ln}/>`;
+ return`<g class="bop"><path d="M6-6Q24-2 27-18q-1-6-7-3q-3 9-13 8z" fill="${dk}"/><rect x="-19" y="-28" width="12" height="20" rx="6" fill="#ff8c9c"/><ellipse cx="-7" cy="-2.500" rx="7" ry="4" fill="${dk}"/><ellipse cx="7" cy="-2.500" rx="7" ry="4" fill="${dk}"/><ellipse cy="-16" rx="14" ry="15" fill="${br}"/><ellipse cy="-13.500" rx="9" ry="10.500" fill="${cr}"/><path d="${arm}" stroke="${br}" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <circle cx="-17" cy="-53" r="5" fill="${dk}"/><circle cx="17" cy="-53" r="5" fill="${dk}"/><ellipse cy="-42" rx="20.500" ry="17" fill="${br}"/><ellipse cy="-35" rx="11" ry="8" fill="${cr}"/><circle cx="-15" cy="-37" r="3.600" fill="#ff8c9c" opacity=".7"/><circle cx="15" cy="-37" r="3.600" fill="#ff8c9c" opacity=".7"/>${eyes}${mouth}<ellipse cy="-39" rx="3.600" ry="2.500" fill="${D}"/>
+ <path d="M-13-27q13 7 26 0l-1 5q-12 6-24 0z" fill="#ff7d6b"/><path d="M-16-52a16 13 0 0 1 32 0z" fill="#ffc94d"/><path d="M-19-52h38" stroke="#e8a62a" stroke-width="4" stroke-linecap="round"/></g>`}
+const bud=()=>`<svg class="bud" viewBox="-29 -68 58 70" aria-hidden="true"><g class="buddy">${otter('')}</g></svg>`;
+let moodT;function mood(m,ms){clearTimeout(moodT);const f=v=>{$('ott').innerHTML=otter(v);document.querySelectorAll('.buddy').forEach(e=>{e.innerHTML=otter(v);e.setAttribute('class','buddy '+v)})};f(m);if(ms)moodT=setTimeout(f,ms,'')}
+function burst(b){if(still.matches)return;const r=b.getBoundingClientRect();for(let i=0;i<12;i++){const e=document.createElement('div'),a=i*Math.PI/6,q=70+i%3*30;e.className='star';e.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--x:${q*1.4*Math.cos(a)}px;--y:${q*Math.sin(a)}px`;
+ e.innerHTML=`<svg viewBox="-12 -12 24 24"><path d="${star(9)}" fill="${['#ffc94d','#ff8c9c','#76c790','#7bb4de'][i%4]}" stroke-linejoin="round"/></svg>`;document.body.append(e);setTimeout(()=>e.remove(),900)}}
+function buildWorld(){let g=`<rect x="-300" y="-400" width="1200" height="1200" fill="var(--sky)"/><rect x="-300" y="470" width="1200" height="300" fill="var(--sky2)"/><circle cx="500" cy="60" r="40" fill="var(--sun)"/>${face(500,62,1.5)}<g id="stars" fill="var(--sun)">`;
+ for(let i=0;i<26;i++)g+=`<circle cx="${(i*137)%600}" cy="${(i*83)%430-60}" r="${1+i%3*.6}"/>`;g+='</g>';
+ [[90,150,1],[450,260,.8],[60,430,1.15],[500,520,.9]].forEach(([x,y,k],i)=>g+=`<g transform="translate(${x} ${y}) scale(${k})"><path class="cl" style="animation-delay:-${i*4}s" d="M-46 12h92a13 13 0 0 0-8-24a19 19 0 0 0-33-8a24 24 0 0 0-43 12a11 11 0 0 0-8 20z" fill="var(--cloud)"/><g class="cl" style="animation-delay:-${i*4}s">${face(-2,-6,.9)}</g></g>`);
+ g+=`<rect x="-300" y="760" width="1200" height="260" fill="var(--sea)"/><rect x="-300" y="1010" width="1200" height="240" fill="var(--sea2)"/><rect x="-300" y="1240" width="1200" height="500" fill="var(--sea3)"/>`;
+ g+=poly([...edge(0,30,-1),...edge(0,30,1).reverse()],'rock')+poly([...mid(0,30),...edge(0,30,1).reverse()],'rock2');
+ g+=poly([...edge(22,30,-1),...edge(22,30,1).reverse(),...Array.from({length:41},(_,i)=>{const h=half(22),x=h-i*h/20;return[CX+x,Y(22)+9*Math.abs(Math.sin(i*Math.PI/8))]})],'snow');
+ g+=poly([...edge(-32,0,-1),...edge(-32,0,1).reverse()],'deep')+poly([...mid(-32,0),...edge(-32,0,1).reverse()],'deep2');
+ let w='M-120 760';for(let i=0;i<16;i++)w+='q15 -9 30 0t30 0';g+=`<path class="wa" d="${w}V772H-120z" fill="var(--sea)"/>`;
+ [[70,860,1],[560,930,.8],[60,1090,1.2],[575,1180,1],[70,1330,.8]].forEach(([x,y,k],i)=>g+=`<g transform="translate(${x} ${y}) scale(${i%2?k:-k} ${k})"><g class="fi" style="animation-delay:-${i*2.3}s"><path d="M14 0q14-14 16-6q1 6-3 6q4 0 3 6q-2 8-16-6z" fill="${['#ff9f8f','#ffd36b'][i%2]}"/><ellipse rx="21" ry="16" fill="${['#ffb3a6','#ffe08a'][i%2]}"/><circle cx="-9" cy="-3" r="2.800" fill="#2c3a68"/><circle cx="-10" cy="-4" r="1" fill="#fff"/><path d="M-15 4q3 3 6 0" stroke="#2c3a68" stroke-width="1.600" fill="none" stroke-linecap="round"/><circle cx="-4" cy="4" r="3" fill="#ff7d8c" opacity=".5"/></g></g>`);
+ g+=`<path d="M-300 1492q150-26 300-8t300-4t300 6t300-8v320H-300z" fill="var(--sand)"/>`;
+ [60,95,520,560].forEach((x,i)=>g+=`<path d="M${x} 1500q-14-26 0-50t0-${46+i*6}" stroke="var(--rock2)" stroke-width="7" stroke-linecap="round" fill="none"/>`);
+ [[545,1035,1],[110,960,.8]].forEach(([x,y,k],i)=>g+=`<g transform="translate(${x} ${y}) scale(${k})"><g class="jel" style="animation-delay:-${i*2}s"><path d="M-14 6q-5 12 0 22M0 8q5 12 0 26M14 6q5 12 0 22" stroke="#e6c6ff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-26 8a26 26 0 0 1 52 0q-6 6-13 0q-6 6-13 0q-7 6-13 0q-7 6-13 0z" fill="#d5b2ff"/>${face(0,-2,1)}</g></g>`);
+ g+=`<g transform="translate(440 1500)"><path d="${star(20)}" fill="#ff9f8f" stroke="#ff9f8f" stroke-width="7" stroke-linejoin="round"/>${face(0,0,.8)}</g>`;
+ for(let L=-30;L<=30;L+=5)g+=`<path d="M0 ${Y(L)}h${L%10?12:22}" stroke="var(--${L<0?'sky2':'ink'})" stroke-width="2.5"/>`+(L%10?'':`<text x="28" y="${Y(L)+6}" font-size="19" font-weight="700" fill="var(--${L<0?'sky2':'ink'})">${sg(L)}</text>`);
+ g+=`<text x="50" y="752" font-size="15" font-weight="600" fill="var(--ink)">ระดับน้ำทะเล</text>`;
+ let d='';for(let L=-30;L<=30;L+=.5){const p=pos(L);d+=(d?'L':'M')+p.map(n=>n.toFixed(1)).join(' ')}
+ g+=`<path d="${d}" fill="none" stroke="var(--sky2)" stroke-opacity=".55" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><path id="rope" d="${d}" pathLength="60" fill="none" stroke="var(--go)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 100"/>`;
+ for(let L=-20;L<=30;L+=10){const[x,y]=pos(L);g+=`<g transform="translate(${x} ${y})"><path d="M0 0V-34" stroke="var(--ink)" stroke-width="3"/><path data-f="${L}" d="M0-34l24 8l-24 9z" fill="var(--snow2)"/></g>`}
+ g+=`<g id="me"><g id="body"><g transform="scale(1.15)"><g id="ott">${otter('')}</g><g id="mask"><rect x="-17" y="-51" width="34" height="14" rx="7" fill="#d8f6ff" fill-opacity=".45" stroke="#2c3a68" stroke-width="2.500"/><path d="M20-38V-66" stroke="#ff7d8c" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-width="1.800"><circle class="bu" cx="20" cy="-74" r="4"/><circle class="bu" style="animation-delay:-1.200s" cx="26" cy="-72" r="2.500"/></g></g></g></g></g>`;
+ $('world').innerHTML=g}
+let cur=0,cam=null,vh=600,anim=0;
+function place(L,bob=0){const[x,y]=pos(L);$('me').setAttribute('transform',`translate(${x} ${y})`);$('body').setAttribute('transform',`rotate(${bob*8}) translate(0 ${-Math.abs(bob)*5})`);
+ $('rope').setAttribute('stroke-dasharray',ropeLen(L)+' 100');$('mask').style.display=L<0?'':'none';
+ document.querySelectorAll('[data-f]').forEach(f=>f.setAttribute('fill',+f.dataset.f<=L?'var(--go)':'var(--snow2)'));
+ cam=Math.max(-110,Math.min(1570-vh,y-vh*.56));$('world').setAttribute('viewBox',`0 ${cam} 600 ${vh}`);$('alt').textContent='สูง '+sg(Math.round(L))}
+// ความยาวเชือกสะสมจริงตามเส้นทาง (หน่วยรวม 60)
+const LEN=[0];for(let i=1;i<=120;i++){const a=pos(-30+(i-1)/2),b=pos(-30+i/2);LEN[i]=LEN[i-1]+Math.hypot(a[0]-b[0],a[1]-b[1])}
+function ropeLen(L){const u=(L+30)*2,i=Math.min(119,Math.floor(u));return(LEN[i]+(LEN[i+1]-LEN[i])*(u-i))/LEN[120]*60}
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function move(keys,ms){cancelAnimationFrame(anim);const from=cur,to=keys[keys.length-1];if(still.matches){cur=to;place(cur);return}
+ const pts=[from,...keys],t0=performance.now();(function f(t){const u=Math.max(0,Math.min(1,(t-t0)/ms)),s=u*(pts.length-1),i=Math.min(pts.length-2,Math.floor(s)),k=s-i,e=k*k*(3-2*k);cur=pts[i]+(pts[i+1]-pts[i])*e;place(cur,u<1?Math.sin(u*Math.PI*4):0);if(u<1)anim=requestAnimationFrame(f)})(t0)}
+const goal=()=>solved()-30;
+
+/* ---------- เส้นจำนวน ---------- */
+// หัวลูกศรหันตามปลายเส้นโค้ง
+const tip=(x0,y0,x,y)=>{const a=Math.atan2(y-y0,x-x0),q=(d,l)=>`${(x-l*Math.cos(a+d)).toFixed(1)} ${(y-l*Math.sin(a+d)).toFixed(1)}`;return`M${x} ${y}L${q(.42,13)}L${q(-.42,13)}z`};
+function numline(o,open){const p=[o[0].d];for(let i=1;i<o.length;i++)p.push(p[i-1]+o[i].d);
+ let lo=Math.min(0,...p),hi=Math.max(0,...p);const pad=(hi-lo)*.08+1;lo-=pad;hi+=pad;const X=v=>24+552*(v-lo)/(hi-lo),B=72;
+ let g=`<path d="M10 ${B}H590M18 ${B-5}l-8 5l8 5M582 ${B-5}l8 5l-8 5" stroke="var(--ink)" stroke-width="2" fill="none"/>`;
+ const step=[1,2,5,10,20,50].find(s=>(hi-lo)/s<=22)||50;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<path d="M${X(v)} ${B-4}v8" stroke="var(--soft)"/>`;
+ for(let i=1;i<p.length;i++){const a=X(p[i-1]),b=X(p[i]),h=i===1?50:30,c=`var(--${o[i].d<0?'hop2':'hop1'})`,m=(a+b)/2,s=Math.sign(b-a);
+  g+=`<path class="hop" style="animation-delay:${(i-1)*.7}s" pathLength="1" d="M${a} ${B-4}Q${m} ${B-4-h*2+16} ${b} ${B-5}" fill="none" stroke="${c}" stroke-width="3"/><path class="tip" style="animation-delay:${i*.7-.1}s" d="${tip(m,B-4-h*2+16,b,B-5)}" fill="${c}"/><text x="${m}" y="${B-h+2-(i===1?4:0)}" text-anchor="middle" font-size="17" font-weight="700" fill="${c}" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${o[i].d<0?'−':'+'}${Math.abs(o[i].d)}</text>`}
+ const lab=[];[[0,'0','soft'],...p.map((v,i)=>[v,i&&!open?'?':sg(v),i===p.length-1?'ok':'ink'])].forEach(([v,t,c],i)=>{if(!i&&p.includes(0)&&(open||p[0]===0))return;
+  const x=X(v);let r=0;while(lab.some(l=>l[1]===r&&Math.abs(l[0]-x)<36))r++;lab.push([x,r]);g+=`<circle cx="${x}" cy="${B}" r="${i?5:3.500}" fill="var(--${c})"/><text x="${x}" y="${B+22+r*17}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--${c})">${t}</text>`});
+ return g}
+
+/* ---------- คำอธิบาย ---------- */
+function steps(o){let t=pr(o[0].n);for(const x of o.slice(1))t+=` ${x.op} ${pr(x.n)}`;const a=[t];
+ if(o.some(x=>x.op==='−'&&x.n<0)){let u=pr(o[0].n);for(const x of o.slice(1))u+=x.op==='−'&&x.n<0?` + ${-x.n}`:` ${x.op} ${pr(x.n)}`;a.push(u)}
+ if(o.length>2){let u=sg(o[0].d+o[1].d);const x=o[2];u+=x.op==='−'&&x.n<0?` + ${-x.n}`:` ${x.op} ${pr(x.n)}`;a.push(u)}
+ a.push(sg(total(o)));return a.join(' = ')}
+function hint(o,v){const t=total(o);if(v===-t&&t)return'ตัวเลขถูกแล้ว ดูเครื่องหมายอีกที';
+ if(o.some(x=>x.op==='−'&&x.n<0))return`ลบจำนวนลบ ให้เปลี่ยนเป็นบวก เช่น − (${sg(o.find(x=>x.op==='−'&&x.n<0).n)}) คือ + ${-o.find(x=>x.op==='−'&&x.n<0).n}`;
+ if(o.length>2)return`ทำทีละคู่จากซ้าย เริ่มที่ ${pr(o[0].n)} ${o[1].op} ${pr(o[1].n)} ก่อน`;
+ if(Math.sign(o[0].d)===Math.sign(o[1].d))return'ไปทางเดียวกัน เอาตัวเลขมารวมกัน แล้วใช้เครื่องหมายเดิม';
+ return'ไปคนละทาง เอาตัวเลขมาหักกัน แล้วใช้เครื่องหมายของตัวที่ห่างจาก 0 มากกว่า'}
+
+/* ---------- หน้าต่าง ๆ ---------- */
+const OPS=[{sign:'+',name:'บวก',st:[0,1,2]},{sign:'−',name:'ลบ',st:[3,4,5]}];
+const all=m=>OPS[m].st.flatMap(k=>STAGES[k].q.map((_,i)=>[k,i])),left=m=>all(m).filter(([k,i])=>!S.r[id(k,i)]);
+function home(){scrollTo(0,0);clearTimeout(timer);G=null;const n=solved();
+ $('view').innerHTML=`<div><div class="talk hi">${bud()}<p id="msg"><span>${n===60?'ถึงยอดเขาแล้ว เก่งมาก ครบ 60 ข้อเลย':n?`ปีนมาได้ <b>${n}</b> ขั้นแล้ว อีก <b>${60-n}</b> ขั้นถึงยอด`:'พาเราขึ้นยอดเขาหน่อยนะ ตอบถูก 1 ข้อ เราปีนได้ 1 ขั้น'}</span></p></div>
+ ${OPS.map((o,m)=>`<button class="pick" data-m="${m}"><span>${o.sign}</span><div>${o.name}<small>ทำแล้ว ${30-left(m).length} จาก 30 ข้อ</small></div></button>`).join('')}
+ ${n?'<div class="row"><button class="ghost" id="wipe">เริ่มใหม่ทั้งหมด</button></div>':''}</div>`}
+function start(m){scrollTo(0,0);const l=left(m);G={m,list:l.length?l:all(m),at:0};
+ $('view').innerHTML=`<div><div class="top"><button class="ghost" id="back">กลับ</button><span id="no"></span></div><div id="eq"></div><div id="ch"></div><div class="talk">${bud()}<p id="msg" aria-live="polite"></p></div><svg id="nl" viewBox="0 0 600 116" role="img" aria-label="เส้นจำนวน"></svg><div id="nx"></div></div>`;ask()}
+const at=()=>G.list[G.at],Q=()=>parse(STAGES[at()[0]].q[at()[1]]);
+// ตัวเลือก: คำตอบจริง + คำตอบที่มักพลาด (สลับเครื่องหมาย, บวกแทนลบ) เติมด้วยเลขใกล้เคียง
+function choices(o){const t=total(o),L=o[o.length-1],c=[t];for(const v of[-t,t-2*L.d,2*L.d-t,t+10,t-10,t+1])if(c.length<4&&!c.includes(v))c.push(v);
+ for(let i=3;i;i--){const j=Math.random()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}return c}
+function ask(){tries=0;done=false;const[k,i]=at(),s=STAGES[k];
+ $('no').textContent=`${s.op} ข้อ ${s.from+i}`;
+ $('eq').innerHTML=show(s.q[i]).replace(/ ([+−]) /g,'|$1 ').split('|').map(t=>`<span>${t}</span>`).join('')+'<span style="display:flex;gap:.28em">= <span id="box" class="wait">?</span></span>';
+ $('ch').innerHTML=choices(Q()).map(v=>`<button data-v="${v}">${sg(v)}</button>`).join('');$('nl').innerHTML='';$('nx').innerHTML='';mood('');say('ข้อนี้ตอบอะไรดี')}
+function say(t,c=''){$('msg').textContent=t;$('msg').className=c}
+function answer(b){if(!G||done)return;const o=Q(),t=total(o),v=+b.dataset.v,k=id(...at());
+ if(v!==t){tries++;b.className='no';b.disabled=true;beep(220,170);say(hint(o,v),'bad');mood('sad',2200);if(tries===1)$('nl').innerHTML=numline(o,false);const g=goal();if(g>-30)move([g-.8,g-.8,g],1100);return}
+ done=true;const before=solved();if(!S.r[k])S.r[k]=tries?2:1;save();b.className='yes';document.querySelectorAll('#ch button').forEach(x=>x.disabled=true);
+ $('box').textContent=sg(t);$('box').className='good';beep(520,660,880);mood('happy',1700);burst(b);move([goal()],900);
+ if(tries){say('✓ '+steps(o),'good');$('nl').innerHTML=numline(o,true);$('nx').innerHTML='<button class="go" id="next">ข้อต่อไป</button>'}
+ else{say(solved()>before?['✓ ถูกแล้ว ขึ้นอีกขั้น','✓ เก่งมาก ปีนต่อเลย','✓ ใช่เลย ใกล้ยอดอีกนิด'][n3++%3]:'✓ ถูกแล้ว','good');timer=setTimeout(next,1300)}}
+function next(){clearTimeout(timer);if(!G)return;if(++G.at>=G.list.length)return result();ask()}
+function result(){scrollTo(0,0);const m=G.m,n=solved(),a=all(m).filter(([k,i])=>S.r[id(k,i)]===1).length;G=null;if(n===60)beep(523,659,784,1046);
+ $('view').innerHTML=`<div><div class="talk hi">${bud()}<p class="big">${n===60?'ถึงยอดแล้ว':OPS[m].name+'ครบ 30 ข้อแล้ว'}</p></div><p class="say">ถูกตั้งแต่ครั้งแรก <b>${a}</b> ข้อ</p><div class="row">${left(1-m).length?`<button class="go" data-m="${1-m}">ไปต่อที่${OPS[1-m].name}</button>`:''}<button class="ghost" id="back">กลับหน้าแรก</button></div></div>`;mood('happy',4000)}
+
+/* ---------- ควบคุม ---------- */
+function sw(){for(const[i,k]of[['t-snd','snd'],['t-dark','dark']])$(i).setAttribute('aria-checked',S[k]);document.documentElement.dataset.theme=S.dark?'dark':'light';$('stars').style.display=S.dark?'':'none'}
+let wipe=0;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(!b.classList.contains('sw')){const r=b.getBoundingClientRect(),w=document.createElement('span');w.className='rip';w.style.left=(e.detail?e.clientX-r.left:r.width/2)+'px';w.style.top=(e.detail?e.clientY-r.top:r.height/2)+'px';setTimeout(()=>{if(b.isConnected){b.append(w);setTimeout(()=>w.remove(),500)}})}
+ if(b.dataset.v!==undefined)answer(b);else if(b.dataset.m!==undefined)start(+b.dataset.m);else if(b.id==='next')next();else if(b.id==='back')home();
+ else if(b.id==='wipe'){if(!wipe){wipe=1;b.textContent='กดอีกครั้งเพื่อลบคะแนนทั้งหมด';setTimeout(()=>{wipe=0;if(b.isConnected)b.textContent='เริ่มใหม่ทั้งหมด'},3000)}else{wipe=0;S.r={};save();move([-30],1500);home()}}
+ else if(b.classList.contains('sw')){const k={'t-snd':'snd','t-dark':'dark'}[b.id];S[k]=!S[k];save();sw();if(k==='snd')beep(520,660)}});
+// ล็อกความสูงจอ ไม่ให้ภาพยืดหดตอนแถบเบราว์เซอร์ซ่อน/โผล่
+let W=0,H=0,rz;function measure(f){const w=innerWidth,h=innerHeight;if(f||!matchMedia('(any-pointer:coarse)').matches||Math.abs(w-W)>20||h<H||h>H+150){W=w;H=h}
+ const c=document.documentElement.classList;c.toggle('side',W>H&&W>=600);c.toggle('short',H<=480);c.toggle('narrow',W<600);document.documentElement.style.setProperty('--H',H+'px');
+ const r=$('scene').getBoundingClientRect();vh=r.width?Math.max(120,600*r.height/r.width):600;place(cur)}
+addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(measure,120)});
+function boot(d){if(d&&d.r)S={...S,...d};buildWorld();cur=goal();sw();measure(true);home()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+(function wait(n){const done=()=>document.body.classList.remove('loading');if($('font').dataset.ok)document.fonts.load('600 16px Sarabun','ก').then(done,done);else if(n<40)setTimeout(wait,100,n+1);else done()})(0);
+</script>
+</body>
+</html>
